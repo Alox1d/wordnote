@@ -36,7 +36,6 @@ import com.github.irshulx.models.Node
 import com.google.android.material.color.MaterialColors
 import com.google.android.material.switchmaterial.SwitchMaterial
 import com.google.android.material.textfield.TextInputLayout
-import com.huawei.wordnote.domain.services.dateparser.ParsedDate
 import ru.alox1d.wordnote.huawei.R
 import ru.alox1d.wordnote.huawei.WordNoteApp
 import ru.alox1d.wordnote.huawei.di.module.ActivityModule
@@ -435,18 +434,12 @@ abstract class TaskDialog() : DialogFragment() {
 
     private fun parseTitleDate() {
         try {
-            ParsedDate.prepareParse(requireContext())
-            val parsedDates = ParsedDate.parseDate(etTitle.text.toString())
-//            val parsedDates = ParsedDate.parseDate("buy at 5 pm")
-
-            if (parsedDates.size != 0) {
-                val parsedDate = parsedDates[0]
-                calendar.setTimeInMillis(parsedDate.valueOf().target_date.timeInMillis)
-                etDate.setText(Utils.getDate(calendar.timeInMillis))
-                etTime.setText(Utils.getTime(calendar.timeInMillis))
-                etTitle.setText(parsedDates[0].string as CharSequence)
-                etTitle.setSelection(etTitle.text.length);
-            }
+            val draft = parseReminderTitle(etTitle.text.toString(), requireContext(), calendar.timeZone.id) ?: return
+            calendar.timeInMillis = draft.epochMillis
+            etDate.setText(Utils.getDate(draft.epochMillis))
+            etTime.setText(Utils.getTime(draft.epochMillis))
+            etTitle.setText(draft.title)
+            etTitle.setSelection(etTitle.text.length)
         } catch (e: Exception) {
             //TODO Задача не найдена в тексте
         }

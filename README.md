@@ -30,6 +30,18 @@ The minimum Android version remains **4.4 (API 19)**. AndroidX versions are sele
 
 Debug builds use the standard Android debug key. Release builds are unsigned unless you configure your own signing locally. No personal signing key or password is provided.
 
+### Try DateParser 1.0
+
+Connect a device or emulator running Android 8.0 (API 26) or later, then install the opt-in app.
+
+```sh
+./gradlew -PmodernReminderParser=true :app:installDebug
+```
+
+Open a new task, type `Buy milk tomorrow at 7pm` and tap **Parse date & time** next to the title. Review the filled title, date and time before tapping **OK**. The preview accepts a single future date with a nonempty title and uses the editor's minute precision. If the phrase is ambiguous or describes multiple dates, a range, or a repeat, enter the date and time manually.
+
+This build uses [DateParser Kotlin 1.0.0 from Maven Central](https://central.sonatype.com/artifact/io.github.alox1d/dateparser-kotlin/1.0.0) and has its own app ID, `ru.alox1d.wordnote.huawei.dateparser`, and local data. The standard command above builds the Android 4.4 version.
+
 ### Huawei configuration
 
 For cloud features, register your own Huawei developer project and supply `app/agconnect-services.json` locally. The AG Connect plugin is applied only when this ignored file exists. Account, Drive, voice, OCR and other HMS features need the corresponding Huawei configuration and supported environment. No shared developer credentials are included.
