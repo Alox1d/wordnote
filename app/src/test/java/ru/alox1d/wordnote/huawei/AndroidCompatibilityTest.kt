@@ -92,6 +92,45 @@ class AndroidCompatibilityTest {
             assertEquals(TextRecognitionActivity::class.java.name, launched?.component?.className)
         }
     }
+    @Test fun titleActionUsesPublishedParserInOptInBuild() {
+        org.junit.Assume.assumeTrue(System.getProperty("wordnote.modernReminderParser").toBoolean())
+
+        open().use { c ->
+            val f = AddingTaskDialogFragment.newInstance(TaskModes.NONE)
+            val d = show(c.get(), f)
+            val title = d.findViewById<TextInputLayout>(R.id.til_DialogTaskTitle)!!
+            val dateButton = title.findViewById<android.view.View>(com.google.android.material.R.id.text_input_end_icon)
+            val calendar = ReflectionHelpers.getField<Calendar>(f, "calendar")
+
+            title.editText!!.setText("Buy milk tomorrow at 7pm")
+            assertTrue(dateButton.performClick())
+            assertEquals("Buy milk", title.editText!!.text.toString())
+            assertEquals(19, calendar.get(Calendar.HOUR_OF_DAY))
+            assertEquals(0, calendar.get(Calendar.MINUTE))
+
+            val reviewedTime = calendar.timeInMillis
+            val dateField = d.findViewById<TextInputLayout>(R.id.tilDialogTaskDate)!!.editText!!
+            val timeField = d.findViewById<TextInputLayout>(R.id.tilDialogTaskTime)!!.editText!!
+            val reviewedDateText = dateField.text.toString()
+            val reviewedTimeText = timeField.text.toString()
+            for (phrase in listOf(
+                "Pay rent 03/04/2027",
+                "Pay rent in 5 hours and in 2 hours",
+                "Exercise every 2 days",
+                "Meeting tomorrow from 17:00 to 18:00",
+                "Pay rent yesterday at 7pm",
+                "Tomorrow at 7pm",
+            )) {
+                title.editText!!.setText(phrase)
+                assertTrue(dateButton.performClick())
+                assertEquals(phrase, title.editText!!.text.toString())
+                assertEquals(reviewedTime, calendar.timeInMillis)
+                assertEquals(reviewedDateText, dateField.text.toString())
+                assertEquals(reviewedTimeText, timeField.text.toString())
+            }
+        }
+    }
+
     @Test fun addingDraftSurvivesRecreation() = checkDraftRestoration(false)
     @Test fun editedDraftSurvivesRecreation() = checkDraftRestoration(true)
     private fun checkDraftRestoration(editing: Boolean) {

@@ -5,6 +5,8 @@ if (file('agconnect-services.json').exists()) {
 }
 apply plugin: 'com.android.legacy-kapt'
 
+def useModernReminderParser = providers.gradleProperty('modernReminderParser').map { it == 'true' }.getOrElse(false)
+
 android {
     namespace 'ru.alox1d.wordnote.huawei'
     compileSdk 36
@@ -15,7 +17,10 @@ android {
 
     defaultConfig {
         applicationId "ru.alox1d.wordnote.huawei"
-        minSdkVersion 19
+        minSdkVersion(useModernReminderParser ? 26 : 19)
+        if (useModernReminderParser) {
+            applicationIdSuffix '.dateparser'
+        }
         targetSdkVersion 36
         versionCode 10001201
         versionName "1.2.1"
@@ -23,8 +28,14 @@ android {
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables.useSupportLibrary = true
     }
+    sourceSets.named('main') {
+        kotlin.directories.add(useModernReminderParser ? 'src/modernReminderParser/kotlin' : 'src/legacyReminderParser/kotlin')
+    }
     testOptions {
         unitTests.includeAndroidResources = true
+        unitTests.all {
+            systemProperty 'wordnote.modernReminderParser', useModernReminderParser.toString()
+        }
     }
     buildTypes {
         release {
@@ -61,7 +72,11 @@ dependencies {
     implementation 'androidx.multidex:multidex:2.0.1'
 
     implementation project(path: ':laser-native-editor')
-    implementation project(':dateparser-release')
+    if (useModernReminderParser) {
+        implementation 'io.github.alox1d:dateparser-kotlin:1.0.0'
+    } else {
+        implementation project(':dateparser-release')
+    }
 
     androidTestImplementation 'androidx.test:runner:1.6.2'
     androidTestImplementation 'androidx.test.ext:junit:1.2.1'
