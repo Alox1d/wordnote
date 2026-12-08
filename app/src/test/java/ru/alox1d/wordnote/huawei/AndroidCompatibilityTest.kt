@@ -108,6 +108,14 @@ class AndroidCompatibilityTest {
             assertEquals(19, calendar.get(Calendar.HOUR_OF_DAY))
             assertEquals(0, calendar.get(Calendar.MINUTE))
 
+            title.editText!!.setText("Buy milk tomorrow at 7:00:37pm")
+            assertTrue(dateButton.performClick())
+            assertEquals("Buy milk", title.editText!!.text.toString())
+            assertEquals(19, calendar.get(Calendar.HOUR_OF_DAY))
+            assertEquals(0, calendar.get(Calendar.MINUTE))
+            assertEquals(0, calendar.get(Calendar.SECOND))
+            assertEquals(0, calendar.get(Calendar.MILLISECOND))
+
             val reviewedTime = calendar.timeInMillis
             val dateField = d.findViewById<TextInputLayout>(R.id.tilDialogTaskDate)!!.editText!!
             val timeField = d.findViewById<TextInputLayout>(R.id.tilDialogTaskTime)!!.editText!!

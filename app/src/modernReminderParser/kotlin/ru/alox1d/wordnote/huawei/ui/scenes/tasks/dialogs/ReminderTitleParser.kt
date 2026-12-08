@@ -14,8 +14,11 @@ internal fun parseReminderTitle(text: String, context: Context, timeZoneId: Stri
     val now = Clock.System.now()
     val match = reminderDateParser.parse(text, reference = now, timeZone = TimeZone.of(timeZoneId))
         .singleOrNull() ?: return null
-    if (match.endInstant != null || match.recurrence != null || match.instant <= now) return null
+    if (match.endInstant != null || match.recurrence != null) return null
+
+    val epochMinute = match.instant.toEpochMilliseconds().floorDiv(60_000L)
+    if (epochMinute <= now.toEpochMilliseconds().floorDiv(60_000L)) return null
 
     val title = match.remainingText.trim().takeIf { it.isNotEmpty() } ?: return null
-    return ReminderTitleDraft(title, match.instant.toEpochMilliseconds())
+    return ReminderTitleDraft(title, epochMinute * 60_000L)
 }
